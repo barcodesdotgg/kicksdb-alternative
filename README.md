@@ -1,9 +1,8 @@
-# KicksDB alternative: keep your code, change the host
+# Barcodes.gg: a KicksDB alternative for StockX and GOAT prices
 
-## Short answer
+**[Barcodes.gg](https://barcodes.gg/sneaker-price-api) is a sneaker price API and an alternative to KicksDB.** It gives StockX and GOAT (Alias) prices for each size, by style code or by box barcode, and eBay sold prices. You can make a new account today. KicksDB closed new sign-ups in October 2026.
 
-KicksDB closed new sign-ups in October 2026. Existing accounts still work, and its team now builds [Packet](https://pckt.sh).
-If you have code for the KicksDB v3 batch prices and no account, run this small server. It takes the same requests and answers in the same shape, with StockX and GOAT (Alias) prices from Barcodes.gg.
+You have code for the KicksDB v3 batch prices? Keep it. This repository holds a small server that takes the same requests and answers in the same shape, with the prices of Barcodes.gg. You change only the host.
 
 ```sh
 export BARCODES_TOKEN=...
@@ -15,17 +14,17 @@ python kicksdb_compat.py --port 8080
 + http://127.0.0.1:8080/v3/stockx/prices
 ```
 
-We run Barcodes.gg and made this repository. The [sneaker price API](https://barcodes.gg/sneaker-price-api) is a paid service. We are not connected to KicksDB, Packet, StockX or GOAT.
+We run Barcodes.gg and made this repository. The API is a paid service with a free test: 250 calls for 7 days, without a payment method. We are not connected to KicksDB, Packet, StockX or GOAT.
 
-## What works
+## Which KicksDB requests work with Barcodes.gg
 
-| KicksDB request | Here | Difference |
+| KicksDB request | Barcodes.gg | Difference |
 |---|---|---|
 | `POST /v3/stockx/prices` with `skus` | yes, up to 50 | `id` and `asks` are `null`. Only the type `standard` |
 | `POST /v3/goat/prices` with `skus` | yes, up to 50 | Alias prices in USD. `instant_price` is `null` |
 | `GET /v3/unified/gtin` with `identifier` or `sku` | yes | no `retail_price`, `link` or `release_date` |
 | the same with `product_ids` | no, HTTP 422 | the product ids of StockX and GOAT do not exist here |
-| `GET /v3/stockx/products`, sales history, Kream, Novelship, SNKRS, Shopify | no, HTTP 501 | see "Other ways" |
+| `GET /v3/stockx/products`, sales history, Kream, Novelship, SNKRS, Shopify | no, HTTP 501 | see "Which KicksDB alternative fits you?" |
 
 A request that has no equivalent gets an error and never an empty list. So you see at once what to change.
 Markets: US, UK, FR, DE, ES, IT, NL, BE and AT. Other markets get HTTP 422.
@@ -54,25 +53,25 @@ curl -X POST http://127.0.0.1:8080/v3/stockx/prices \
 
 Read on 30 December 2026, cut to one size. The price is the lowest ask without buyer fees and shipping.
 
-## Without the server
+## New code: use the Barcodes.gg API directly
 
-New code does not need this layer. One request of the API gives StockX and Alias together, with bids and sales:
+New code does not need the server. One request to Barcodes.gg gives StockX and Alias together, with bids and sales:
 
 ```sh
 curl "https://barcodes.gg/api/v2/prices/DD1391-100?sites=stockx,alias&currency=EUR&market=EU" \
   -H "Authorization: Bearer $BARCODES_TOKEN" -H "Accept: application/json"
 ```
 
-## Other ways
+## Which KicksDB alternative fits you?
 
+- You need StockX and GOAT prices per size, a price for one box barcode, or eBay sold prices: **Barcodes.gg**.
 - You have a KicksDB account: stay there for now. Its team says that nothing changes for existing accounts.
 - You need Kream, Novelship, SNKRS or Shopify data, or StockX product ids: Packet comes from the KicksDB team and has these sources.
 - You sell on StockX and need your own listings: use the [official StockX API](https://developer.stockx.com/).
-- You need StockX and GOAT prices per size, a price for one box barcode, or eBay sold prices: Barcodes.gg.
 
 ## Questions
 
-**What does it cost?**
+**What does Barcodes.gg cost?**
 A new [barcodes.gg](https://barcodes.gg/pricing) account has 250 test calls for 7 days, without a payment method. After that, you need a plan. Each style code that the API finds is one call.
 
 **How fresh are the prices?**
